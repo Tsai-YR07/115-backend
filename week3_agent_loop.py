@@ -4,7 +4,6 @@ import sys
 
 import requests
 
-# ---------- 設定 ----------
 BASE_URL = "https://integrate.api.nvidia.com/v1"
 MODEL = "minimaxai/minimax-m3.1-flash"
 API_KEY = os.environ.get("NVIDIA_API_KEY")
@@ -13,7 +12,6 @@ MAX_STEPS = 5          # 迴圈上限：硬性停止由程式決定
 BODY_LIMIT = 500       # 工具輸出預算：body_summary 最多保留幾個字元
 TIMEOUT = 30
 
-# ---------- 工具描述（沿用 Week 2） ----------
 HTTP_GET_TOOL = {
     "type": "function",
     "function": {
@@ -34,7 +32,6 @@ HTTP_GET_TOOL = {
 TOOLS = [HTTP_GET_TOOL]
 
 
-# ---------- 模型呼叫 ----------
 def call_model(messages):
     """送出整份 messages，每一輪都帶 tools；回傳 choices[0].message。"""
     if not API_KEY:
@@ -58,7 +55,6 @@ def call_model(messages):
     return data["choices"][0]["message"]
 
 
-# ---------- 工具實作與分派（沿用 Week 2） ----------
 def http_get(url):
     try:
         r = requests.get(url, timeout=TIMEOUT)
@@ -68,7 +64,6 @@ def http_get(url):
 
 
 def dispatch(name, arguments):
-    """arguments 是模型給的 JSON 字串，要先 json.loads。"""
     try:
         args = json.loads(arguments) if isinstance(arguments, str) else arguments
     except json.JSONDecodeError:
@@ -97,10 +92,8 @@ def run(task):
             )
             return msg.get("content")
 
-        # 1) 先把 assistant 訊息原樣追加（含 tool_calls）
         messages.append(msg)
 
-        # 2) 逐筆執行工具，追加 role: "tool"，tool_call_id 要對上
         for tc in tool_calls:
             name = tc["function"]["name"]
             result = dispatch(name, tc["function"]["arguments"])
@@ -116,7 +109,6 @@ def run(task):
                 f"messages {before} -> {len(messages)}"
             )
 
-    # 用完 MAX_STEPS 仍未得到最終答案
     print(f"max_steps {MAX_STEPS} reached")
     return None
 
