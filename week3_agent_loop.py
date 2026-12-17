@@ -83,7 +83,6 @@ def run(task):
         msg = call_model(messages)
         tool_calls = msg.get("tool_calls")
 
-        # 停止條件：沒有 tool_calls（不是看 content 有沒有值）
         if not tool_calls:
             messages.append({"role": "assistant", "content": msg.get("content")})
             print(
